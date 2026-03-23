@@ -7,7 +7,7 @@ export default function Contact() {
     <section id="iletisim" className="relative py-20 sm:py-28">
       <div className="absolute inset-0 bg-dark-gradient pointer-events-none" />
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6">
+      <div className="relative max-w-6xl mx-auto px-4 sm:px-6">
         {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}

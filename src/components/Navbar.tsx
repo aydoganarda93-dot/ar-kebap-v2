@@ -42,17 +42,17 @@ export default function Navbar() {
             : "bg-transparent"
           }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 sm:h-20">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-14 sm:h-16">
             {/* Logo */}
             <a href="#hero" className="flex items-center gap-2 group">
-              <div className="relative w-[60px] h-[60px] sm:w-[80px] sm:h-[80px]">
+              <div className="relative w-[50px] h-[50px] sm:w-[64px] sm:h-[64px]">
                 <Image
                   src="/images/logo.png"
                   alt="Es Ar Kebap Logo"
                   fill
                   className="object-contain transition-transform duration-500 ease-apple group-hover:scale-105"
-                  sizes="(max-width: 640px) 60px, 80px"
+                  sizes="(max-width: 640px) 50px, 64px"
                   priority
                 />
               </div>
@@ -72,7 +72,7 @@ export default function Navbar() {
               ))}
               <button
                 onClick={() => setDrawerOpen(true)}
-                className="text-sm font-semibold text-cream bg-surface-light/80 border border-white/10 px-5 py-2.5 rounded-full hover:bg-white/10 hover:border-white/20 transition-all duration-300 ease-apple flex items-center gap-2 group backdrop-blur-md"
+                className="text-xs font-semibold text-cream bg-surface-light/80 border border-white/10 px-4 py-2 rounded-full hover:bg-white/10 hover:border-white/20 transition-all duration-300 ease-apple flex items-center gap-2 group backdrop-blur-md"
               >
                 <svg className="w-4 h-4 text-bakir group-hover:text-bakir-light transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
                 Giriş Yap
@@ -81,7 +81,7 @@ export default function Navbar() {
                 href="https://wa.me/905377782121?text=Merhaba%2C%20rezervasyon%20yapmak%20istiyorum."
                 target="_blank"
                 rel="noopener noreferrer"
-                className="ml-2 px-5 py-2.5 bg-bakir/10 border border-bakir/40 hover:bg-bakir/20 hover:border-bakir rounded-full text-bakir text-sm font-semibold transition-all duration-300"
+                className="ml-2 px-4 py-2 bg-bakir/10 border border-bakir/40 hover:bg-bakir/20 hover:border-bakir rounded-full text-bakir text-xs font-semibold transition-all duration-300"
               >
                 Rezervasyon
               </a>

@@ -8,7 +8,7 @@ export default function Story() {
     <section id="hikaye" className="relative py-20 sm:py-28">
       <div className="absolute inset-0 bg-dark-gradient pointer-events-none" />
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6">
+      <div className="relative max-w-6xl mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
           {/* Text Side */}
           <motion.div
