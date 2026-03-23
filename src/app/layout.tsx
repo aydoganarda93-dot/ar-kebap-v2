@@ -119,7 +119,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="tr" className="scroll-smooth">
+    <html lang="tr" className="scroll-smooth text-[14px] md:text-[16px]">
       <body
         className={`${inter.variable} ${outfit.variable} font-body antialiased bg-surface-dark text-cream`}
       >
