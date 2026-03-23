@@ -1,0 +1,108 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Base ──────────────────────────────── */
+:root {
+  --background: #0D0D0D;
+  --foreground: #F5F0EB;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+/* ─── Scrollbar ─────────────────────────── */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0D0D0D;
+}
+::-webkit-scrollbar-thumb {
+  background: #C17A3A44;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #C17A3A88;
+}
+
+/* ─── Selection ─────────────────────────── */
+::selection {
+  background: #C17A3A44;
+  color: #F5F0EB;
+}
+
+/* ─── Utility Classes ───────────────────── */
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .bakir-highlight {
+    color: #C17A3A;
+    font-weight: 600;
+  }
+
+  .gold-border {
+    border: 1px solid #C17A3A33;
+  }
+
+  .gold-border-hover {
+    transition: border-color 0.3s ease;
+  }
+  .gold-border-hover:hover {
+    border-color: #C17A3A88;
+  }
+
+  .glass {
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    background: rgba(13, 13, 13, 0.7);
+  }
+
+  .glass-light {
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    background: rgba(26, 22, 20, 0.6);
+  }
+
+  .text-gold-gradient {
+    background: linear-gradient(135deg, #C17A3A, #D4956A);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .glow-gold {
+    box-shadow: 0 0 30px #C17A3A22, 0 0 60px #C17A3A11;
+  }
+}
+
+/* ─── Smooth Image Loading ──────────────── */
+img {
+  transition: opacity 0.3s ease;
+}
+
+/* ─── Focus Styles ──────────────────────── */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid #C17A3A;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
