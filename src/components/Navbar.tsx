@@ -2,8 +2,11 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useSession, signIn } from "next-auth/react";
 import Image from "next/image";
 import UserDrawer from "./UserDrawer";
+import CartDrawer from "./CartDrawer";
+import { useCart } from "@/context/CartContext";
 
 const navLinks = [
   { label: "Ana Sayfa", href: "#hero" },
@@ -15,9 +18,12 @@ const navLinks = [
 ];
 
 export default function Navbar() {
+  const { data: session, status } = useSession();
+  const { totalCount } = useCart();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -30,6 +36,17 @@ export default function Navbar() {
     document.body.style.overflow = mobileOpen ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
   }, [mobileOpen]);
+
+  const isAuthenticated = status === "authenticated" && !!session?.user;
+  const userName = session?.user?.name ?? "Hesabım";
+
+  const handleAuthAction = () => {
+    if (isAuthenticated) {
+      setDrawerOpen(true);
+    } else {
+      signIn("google");
+    }
+  };
 
   return (
     <>
@@ -70,12 +87,35 @@ export default function Navbar() {
                   <span className="absolute -bottom-1 left-0 w-0 h-px bg-bakir transition-all duration-300 group-hover:w-full" />
                 </a>
               ))}
+
+              {/* Cart Button */}
               <button
-                onClick={() => setDrawerOpen(true)}
+                onClick={() => setCartOpen(true)}
+                className="relative text-cream hover:text-bakir transition-colors p-2"
+                aria-label="Sepeti aç"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z" />
+                </svg>
+                {totalCount > 0 && (
+                  <motion.span
+                    key={totalCount}
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-bakir text-surface-dark text-[10px] font-bold rounded-full flex items-center justify-center"
+                  >
+                    {totalCount}
+                  </motion.span>
+                )}
+              </button>
+
+              {/* User Button */}
+              <button
+                onClick={handleAuthAction}
                 className="text-xs font-semibold text-cream bg-surface-light/80 border border-white/10 px-4 py-2 rounded-full hover:bg-white/10 hover:border-white/20 transition-all duration-300 ease-apple flex items-center gap-2 group backdrop-blur-md"
               >
                 <svg className="w-4 h-4 text-bakir group-hover:text-bakir-light transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
-                Giriş Yap
+                {isAuthenticated ? userName : "Giriş Yap"}
               </button>
               <a
                 href="https://wa.me/905377782121?text=Merhaba%2C%20rezervasyon%20yapmak%20istiyorum."
@@ -87,25 +127,49 @@ export default function Navbar() {
               </a>
             </div>
 
-            {/* Mobile Hamburger */}
-            <button
-              onClick={() => setMobileOpen(!mobileOpen)}
-              className="md:hidden relative w-10 h-10 flex items-center justify-center"
-              aria-label="Menüyü aç"
-            >
-              <span
-                className={`block absolute h-0.5 w-6 bg-cream transition-all duration-300 ${mobileOpen ? "rotate-45" : "-translate-y-2"
-                  }`}
-              />
-              <span
-                className={`block absolute h-0.5 w-6 bg-cream transition-all duration-300 ${mobileOpen ? "opacity-0" : "opacity-100"
-                  }`}
-              />
-              <span
-                className={`block absolute h-0.5 w-6 bg-cream transition-all duration-300 ${mobileOpen ? "-rotate-45" : "translate-y-2"
-                  }`}
-              />
-            </button>
+            {/* Mobile Right: Cart + Hamburger */}
+            <div className="flex items-center gap-3 md:hidden">
+              {/* Mobile Cart */}
+              <button
+                onClick={() => setCartOpen(true)}
+                className="relative text-cream hover:text-bakir transition-colors p-1"
+                aria-label="Sepeti aç"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z" />
+                </svg>
+                {totalCount > 0 && (
+                  <motion.span
+                    key={totalCount}
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    className="absolute -top-1 -right-1 w-5 h-5 bg-bakir text-surface-dark text-[10px] font-bold rounded-full flex items-center justify-center"
+                  >
+                    {totalCount}
+                  </motion.span>
+                )}
+              </button>
+
+              {/* Hamburger */}
+              <button
+                onClick={() => setMobileOpen(!mobileOpen)}
+                className="relative w-10 h-10 flex items-center justify-center"
+                aria-label="Menüyü aç"
+              >
+                <span
+                  className={`block absolute h-0.5 w-6 bg-cream transition-all duration-300 ${mobileOpen ? "rotate-45" : "-translate-y-2"
+                    }`}
+                />
+                <span
+                  className={`block absolute h-0.5 w-6 bg-cream transition-all duration-300 ${mobileOpen ? "opacity-0" : "opacity-100"
+                    }`}
+                />
+                <span
+                  className={`block absolute h-0.5 w-6 bg-cream transition-all duration-300 ${mobileOpen ? "-rotate-45" : "translate-y-2"
+                    }`}
+                />
+              </button>
+            </div>
           </div>
         </div>
       </motion.nav>
@@ -137,7 +201,11 @@ export default function Navbar() {
               <motion.button
                 onClick={() => {
                   setMobileOpen(false);
-                  setTimeout(() => setDrawerOpen(true), 300);
+                  if (isAuthenticated) {
+                    setTimeout(() => setDrawerOpen(true), 300);
+                  } else {
+                    signIn("google");
+                  }
                 }}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -145,7 +213,7 @@ export default function Navbar() {
                 className="mt-2 flex items-center gap-2 text-xl font-heading text-bakir hover:text-bakir-light"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
-                Giriş Yap
+                {isAuthenticated ? userName : "Giriş Yap"}
               </motion.button>
               <motion.a
                 href="https://wa.me/905377782121?text=Merhaba%2C%20rezervasyon%20yapmak%20istiyorum."
@@ -164,6 +232,7 @@ export default function Navbar() {
       </AnimatePresence>
 
       <UserDrawer isOpen={drawerOpen} onClose={() => setDrawerOpen(false)} />
+      <CartDrawer isOpen={cartOpen} onClose={() => setCartOpen(false)} />
     </>
   );
 }

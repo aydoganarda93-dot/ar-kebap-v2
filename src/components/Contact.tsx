@@ -34,7 +34,7 @@ export default function Contact() {
             className="rounded-2xl overflow-hidden border border-bakir/15 h-80 sm:h-96 lg:h-full min-h-[350px]"
           >
             <iframe
-              src="https://maps.google.com/maps?q=ES+AR+KEBAP,+B%C3%BCy%C3%BCkdere,+Atat%C3%BCrk+Blv.+No:261+D:A,+26040+Odunpazar%C4%B1/Eski%C5%9Fehir&t=&z=16&ie=UTF8&iwloc=B&output=embed"
+              src="https://maps.google.com/maps?q=39.7562069,30.4922903&t=&z=17&ie=UTF8&iwloc=B&output=embed"
               width="100%"
               height="100%"
               style={{ border: 0, filter: "invert(90%) hue-rotate(180deg) brightness(0.8) contrast(1.2)" }}

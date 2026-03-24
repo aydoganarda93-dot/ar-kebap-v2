@@ -3,6 +3,8 @@ import { Inter, Outfit } from "next/font/google";
 import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
 import BackToTop from "@/components/BackToTop";
+import AuthProvider from "@/components/AuthProvider";
+import { CartProvider } from "@/context/CartContext";
 
 // JSON-LD Schema
 const schemaData = {
@@ -123,6 +125,8 @@ export default function RootLayout({
       <body
         className={`${inter.variable} ${outfit.variable} font-body antialiased bg-surface-dark text-cream`}
       >
+        <AuthProvider>
+        <CartProvider>
         <SmoothScroll>
           <script
             type="application/ld+json"
@@ -187,6 +191,8 @@ export default function RootLayout({
           </div>
           <BackToTop />
         </SmoothScroll>
+        </CartProvider>
+        </AuthProvider>
       </body>
     </html>
   );

@@ -4,10 +4,16 @@ import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import { menuData } from "@/data/menuData";
+import { useCart } from "@/context/CartContext";
+import { useFavorites } from "@/hooks/useFavorites";
+import type { MenuItem } from "@/data/menuData";
 
 export default function Menu() {
   const [activeTab, setActiveTab] = useState(menuData[0].id);
   const [searchQuery, setSearchQuery] = useState("");
+  const { addItem } = useCart();
+  const { isFavorite, toggleFavorite } = useFavorites();
+  const [flashId, setFlashId] = useState<string | null>(null);
 
   // Get current category data
   const currentCategory = useMemo(() => {
@@ -18,11 +24,8 @@ export default function Menu() {
   const filteredItems = useMemo(() => {
     if (!searchQuery.trim()) return currentCategory.items;
     
-    // Global search across all categories
     const lowerQuery = searchQuery.toLowerCase();
     const allItems = menuData.flatMap((category) => category.items);
-    
-    // De-duplicate if items share IDs just in case
     const uniqueItems = Array.from(new Map(allItems.map(item => [item.id, item])).values());
     
     return uniqueItems.filter(
@@ -31,6 +34,12 @@ export default function Menu() {
         item.description.toLowerCase().includes(lowerQuery)
     );
   }, [currentCategory, searchQuery]);
+
+  const handleAddToCart = (item: MenuItem) => {
+    addItem(item);
+    setFlashId(item.id);
+    setTimeout(() => setFlashId(null), 600);
+  };
 
   return (
     <section id="lezzetler" className="relative py-20 sm:py-28 min-h-screen">
@@ -92,7 +101,7 @@ export default function Menu() {
               key={category.id}
               onClick={() => {
                 setActiveTab(category.id);
-                setSearchQuery(""); // clear search on tab change
+                setSearchQuery("");
               }}
               className={`relative px-6 py-3 text-sm font-semibold tracking-wide whitespace-nowrap transition-colors duration-300 ${
                 activeTab === category.id ? "text-bakir" : "text-cream-muted hover:text-cream"
@@ -120,7 +129,6 @@ export default function Menu() {
               exit={{ opacity: 0, y: -20 }}
               transition={{ duration: 0.4 }}
               className={
-                // If there are star items, use grid, else use a compact list
                 filteredItems.some((item) => item.isStar)
                   ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8"
                   : "grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-6"
@@ -155,6 +163,22 @@ export default function Menu() {
                             />
                           )}
                           <div className="absolute inset-0 bg-gradient-to-t from-surface via-surface/30 to-transparent pointer-events-none" />
+                          {/* Favorite Heart — Star items */}
+                          <button
+                            onClick={() => toggleFavorite(item.id)}
+                            className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-surface-dark/60 backdrop-blur-sm flex items-center justify-center hover:bg-surface-dark/80 transition-colors"
+                          >
+                            <svg
+                              className={`w-5 h-5 transition-colors duration-300 ${
+                                isFavorite(item.id) ? "text-red-500 fill-red-500" : "text-cream/60"
+                              }`}
+                              fill={isFavorite(item.id) ? "currentColor" : "none"}
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                            </svg>
+                          </button>
                         </div>
                         <div className="p-6 flex flex-col flex-grow">
                           <h3 className="text-xl sm:text-2xl font-heading font-bold text-bakir mb-2">
@@ -163,27 +187,89 @@ export default function Menu() {
                           <p className="text-cream-muted text-sm leading-relaxed mb-4 flex-grow">
                             {item.description}
                           </p>
-                          <div className="flex justify-end mt-2">
+                          <div className="flex justify-between items-center mt-2">
                             {item.price && (
                               <span className="text-lg font-bold text-cream">{item.price}</span>
                             )}
+                            <button
+                              onClick={() => handleAddToCart(item)}
+                              className={`px-4 py-2 rounded-full text-xs font-bold transition-all duration-300 flex items-center gap-1.5 ${
+                                flashId === item.id
+                                  ? "bg-green-500 text-white scale-105"
+                                  : "bg-bakir/10 border border-bakir/30 text-bakir hover:bg-bakir hover:text-surface-dark"
+                              }`}
+                            >
+                              {flashId === item.id ? (
+                                <>
+                                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                                  </svg>
+                                  Eklendi
+                                </>
+                              ) : (
+                                <>
+                                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                                  </svg>
+                                  Sepete Ekle
+                                </>
+                              )}
+                            </button>
                           </div>
                         </div>
                       </>
                     ) : (
                       /* Compact List Layout */
                       <div className="flex-1">
-                        <div className="flex justify-between items-start gap-4 mb-1">
-                          <h3 className="text-lg font-heading font-bold text-cream group-hover:text-bakir transition-colors">
+                        <div className="flex justify-between items-start gap-2 mb-1">
+                          <h3 className="text-lg font-heading font-bold text-cream group-hover:text-bakir transition-colors flex-1">
                             {item.name}
                           </h3>
-                          {item.price && (
-                            <span className="text-base font-bold text-bakir shrink-0">{item.price}</span>
-                          )}
+                          <div className="flex items-center gap-2 flex-shrink-0">
+                            {/* Favorite Heart — Compact items */}
+                            <button
+                              onClick={() => toggleFavorite(item.id)}
+                              className="p-1 hover:scale-110 transition-transform"
+                            >
+                              <svg
+                                className={`w-4 h-4 transition-colors duration-300 ${
+                                  isFavorite(item.id) ? "text-red-500 fill-red-500" : "text-cream/30 hover:text-cream/60"
+                                }`}
+                                fill={isFavorite(item.id) ? "currentColor" : "none"}
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                              </svg>
+                            </button>
+                            {item.price && (
+                              <span className="text-base font-bold text-bakir">{item.price}</span>
+                            )}
+                          </div>
                         </div>
-                        <p className="text-cream-muted text-sm leading-relaxed">
-                          {item.description}
-                        </p>
+                        <div className="flex justify-between items-end">
+                          <p className="text-cream-muted text-sm leading-relaxed flex-1 pr-4">
+                            {item.description}
+                          </p>
+                          <button
+                            onClick={() => handleAddToCart(item)}
+                            className={`flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center transition-all duration-300 ${
+                              flashId === item.id
+                                ? "bg-green-500 text-white scale-110"
+                                : "bg-bakir/10 border border-bakir/20 text-bakir hover:bg-bakir hover:text-surface-dark hover:border-bakir"
+                            }`}
+                          >
+                            {flashId === item.id ? (
+                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                              </svg>
+                            ) : (
+                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                              </svg>
+                            )}
+                          </button>
+                        </div>
                       </div>
                     )}
                   </motion.div>

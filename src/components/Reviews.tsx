@@ -186,6 +186,21 @@ export default function Reviews() {
               />
             ))}
           </div>
+
+          {/* Yorum Yaz CTA */}
+          <div className="flex justify-center mt-8">
+            <a
+              href="https://www.google.com/maps/place/ES+AR+KEBAP/@39.7562069,30.4922903,17z/data=!4m8!3m7!1s0x14cc3d57d4c3f549:0x256992c2a39d55f4!8m2!3d39.7562069!4d30.4922903!9m1!1b1!16s"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-bakir/10 border border-bakir/30 rounded-full text-bakir text-sm font-semibold hover:bg-bakir hover:text-surface-dark transition-all duration-300 cursor-pointer"
+            >
+              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+              </svg>
+              Google&apos;da Yorum Yaz
+            </a>
+          </div>
         </div>
       </div>
     </section>

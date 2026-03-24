@@ -1,8 +1,16 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { useSession } from "next-auth/react";
 
 export default function Loyalty() {
+  const { data: session } = useSession();
+
+  const userPoints = session?.user?.points ?? 0;
+  const maxPoints = 500;
+  const progressPercent = Math.min((userPoints / maxPoints) * 100, 100);
+  const remainingPoints = Math.max(maxPoints - userPoints, 0);
+
   return (
     <section id="sadakat" className="relative py-20 sm:py-28 overflow-hidden">
       <div className="absolute inset-0 bg-dark-gradient pointer-events-none" />
@@ -51,21 +59,28 @@ export default function Loyalty() {
             </div>
             <div className="relative z-10 mt-6 md:mt-0">
               <div className="flex items-end gap-2 mb-3">
-                <span className="text-5xl font-heading font-bold text-bakir tabular-nums">450</span>
+                <span className="text-5xl font-heading font-bold text-bakir tabular-nums">{userPoints}</span>
                 <span className="text-cream-muted pb-1 font-medium">puan</span>
               </div>
               <div className="w-full bg-surface-dark rounded-full h-2 mb-2 overflow-hidden">
                 <motion.div
                   initial={{ width: 0 }}
-                  whileInView={{ width: "45%" }}
+                  whileInView={{ width: `${progressPercent}%` }}
                   viewport={{ once: true }}
                   transition={{ duration: 1.5, delay: 0.3, ease: [0.4, 0, 0.2, 1] }}
                   className="bg-bakir h-full rounded-full shadow-[0_0_15px_rgba(193,122,58,0.8)]"
                 />
               </div>
-              <p className="text-xs text-cream-muted">
-                50 puan daha kazanın, bir sonraki porsiyon <span className="text-bakir font-semibold">Lahmacun hediye!</span>
-              </p>
+              {remainingPoints > 0 ? (
+                <p className="text-xs text-cream-muted">
+                  {remainingPoints} puan daha kazanın, bir sonraki porsiyon{" "}
+                  <span className="text-bakir font-semibold">Lahmacun hediye!</span>
+                </p>
+              ) : (
+                <p className="text-xs text-cream-muted">
+                  🎉 <span className="text-bakir font-semibold">Tebrikler!</span> Ödülünüzü talep edebilirsiniz.
+                </p>
+              )}
             </div>
           </motion.div>
 
@@ -88,9 +103,9 @@ export default function Loyalty() {
                 Hafta içi 12:00 - 15:00 arası tüm İskender siparişlerinde içecek ikram.
               </p>
             </div>
-            <button className="text-sm font-semibold text-bakir tracking-wide uppercase text-left mt-4 hover:text-bakir-light">
-              Detaylı Bilgi →
-            </button>
+            <a href="#lezzetler" className="text-sm font-semibold text-bakir tracking-wide uppercase text-left mt-4 hover:text-bakir-light transition-colors cursor-pointer">
+              Menüyü İncele →
+            </a>
           </motion.div>
 
           {/* Campaign Card 2 */}
@@ -112,35 +127,32 @@ export default function Loyalty() {
                 Hafta sonu 4 kişilik rezervasyonlarda tatlılar bizden hediye.
               </p>
             </div>
-            <button className="text-sm font-semibold text-bakir tracking-wide uppercase text-left mt-4 hover:text-bakir-light">
+            <a
+              href="https://wa.me/905377782121?text=Merhaba%2C%20aile%20rezervasyonu%20yapmak%20istiyorum."
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-sm font-semibold text-bakir tracking-wide uppercase text-left mt-4 hover:text-bakir-light transition-colors cursor-pointer"
+            >
               Rezervasyon Yap →
-            </button>
+            </a>
           </motion.div>
 
-          {/* Mobile App Promo */}
+          {/* Mobile App Teaser — bg-black/70 overlay */}
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.3 }}
-            className="md:col-span-2 relative rounded-2xl overflow-hidden border border-white/10 bg-[url('/images/hero-bg.jpg')] bg-cover bg-center p-6 sm:p-8 flex items-center justify-center group"
+            className="md:col-span-2 relative rounded-2xl overflow-hidden border border-white/10 bg-[url('/images/hero-bg.jpg')] bg-cover bg-center p-6 sm:p-8 flex items-center justify-center"
           >
-            <div className="absolute inset-0 bg-surface-dark/90 backdrop-blur-sm group-hover:bg-surface-dark/80 transition-colors duration-500" />
-            <div className="relative z-10 text-center max-w-lg">
-              <h3 className="text-xl sm:text-2xl font-heading font-bold text-cream mb-2">
-                Uygulamamızı İndirin
+            <div className="absolute inset-0 bg-black/70" />
+            <div className="relative z-10 text-center">
+              <h3 className="text-2xl sm:text-3xl font-heading font-bold text-white">
+                Ar Kebap Mobil Uygulaması
               </h3>
-              <p className="text-cream-muted text-sm mb-5">
-                Sıra beklemeden sipariş verin, size özel kampanyalardan ilk siz haberdar olun.
+              <p className="text-white/90 text-xl font-bold mt-2">
+                Çok Yakında!
               </p>
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                <button className="px-5 py-2.5 bg-cream text-surface-dark rounded-full font-bold text-xs tracking-wide hover:bg-cream-muted transition-colors w-full sm:w-auto">
-                  App Store
-                </button>
-                <button className="px-5 py-2.5 bg-bakir text-surface-dark rounded-full font-bold text-xs tracking-wide hover:bg-bakir-light transition-colors w-full sm:w-auto">
-                  Google Play
-                </button>
-              </div>
             </div>
           </motion.div>
 
